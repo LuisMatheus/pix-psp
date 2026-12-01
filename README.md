@@ -6,17 +6,17 @@ O laboratório pode ser executado com apenas o conteúdo desta pasta, Docker Com
 
 | Contrato | Origem | Cobertura HTTP |
 | --- | --- | --- |
-| `2.11.0-rc1` | Pré-release deste repositório | 57 operações e cinco callbacks |
+| `2.11.0-rc1` | Pré-release do repositório [pix-api](https://github.com/LuisMatheus/pix-api/tree/estudo/estrutura-por-tags) | 57 operações e cinco callbacks |
 | `2.10.0` | Release estável do BCB | 51 operações e três callbacks |
 
 As regras de negócio foram verificadas com base no Manual de Padrões para Iniciação do Pix 2.10.0. [Releases da API Pix](https://github.com/bacen/pix-api/releases)
 
 ## Iniciar e retomar
 
-Execute a partir desta pasta. Defina `PIX_OPENAPI` com o caminho do contrato consolidado. No clone completo, use `../openapi.yaml` para consumir o contrato da raiz. O Compose exige essa configuração e monta o arquivo no PSP em modo somente leitura.
+Execute na raiz do `pix-psp`. Defina `PIX_OPENAPI` com o caminho de um contrato consolidado, obtido do clone do `pix-api` ou de uma release da API Pix. O Compose exige essa configuração e monta o arquivo no PSP em modo somente leitura. Se os dois repositórios estiverem lado a lado, use:
 
 ```sh
-export PIX_OPENAPI=../openapi.yaml
+export PIX_OPENAPI=../pix-api/openapi.yaml
 docker compose up -d --build --wait
 curl -fsS http://localhost:8787/saude
 ```
