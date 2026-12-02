@@ -2,10 +2,10 @@
 
 O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenha Docker Compose e o contrato da API Pix faça um pagamento simulado e identifique a mensagem que confirmou a liquidação.
 
-- [ ] **Subir o laboratório.** Mostrar onde obter o `openapi.yaml` consolidado e como apontar `PIX_OPENAPI` para ele. Orientar o leitor a executar `docker compose up --build --wait` e conferir com `docker compose ps` que os dois serviços estão saudáveis. Explicar o papel de cada um: `psp` atende as chamadas da API e `spi` simula a liquidação entre os participantes.
-- [ ] **Guiar um pagamento de R$ 25,90.** Usar o Node já disponível no container para obter o token, criar uma cobrança, conferir o estado `ATIVA`, pagá-la por `POST /simulacao/spi/liquidacoes` e consultar a cobrança `CONCLUIDA`. Mostrar como usar o `txid` para localizar a cobrança e o `endToEndId` para acompanhar o pagamento.
-- [ ] **Ler os XMLs desse pagamento.** Exibir a ordem `pacs.008` gerada durante o exercício. Nas respostas `pacs.002`, identificar quem enviou cada mensagem e em que momento: o PSP recebedor aceita o prosseguimento com `ACSP` e o SPI confirma a liquidação com `ACCC`.
-- [ ] **Recuperar uma resposta perdida.** Criar outra cobrança e usar o cenário `resposta_perdida`. Conferir que a operação ficou em `RESULTADO_DESCONHECIDO` e a cobrança continua `ATIVA`. Reconciliar pelo mesmo `endToEndId` e confirmar que a cobrança passou a `CONCLUIDA` com um único Pix.
+- [x] **Subir o laboratório.** Mostrar onde obter o `openapi.yaml` consolidado e como apontar `PIX_OPENAPI` para ele. Orientar o leitor a executar `docker compose up --build --wait` e conferir com `docker compose ps` que os dois serviços estão saudáveis. Explicar o papel de cada um: `psp` atende as chamadas da API e `spi` simula a liquidação entre os participantes.
+- [x] **Guiar um pagamento de R$ 25,90.** Usar o Node já disponível no container para obter o token, criar uma cobrança, conferir o estado `ATIVA`, pagá-la por `POST /simulacao/spi/liquidacoes` e consultar a cobrança `CONCLUIDA`. Mostrar como usar o `txid` para localizar a cobrança e o `endToEndId` para acompanhar o pagamento.
+- [x] **Ler os XMLs desse pagamento.** Exibir a ordem `pacs.008` gerada durante o exercício. Nas respostas `pacs.002`, identificar quem enviou cada mensagem e em que momento: o PSP recebedor aceita o prosseguimento com `ACSP` e o SPI confirma a liquidação com `ACCC`.
+- [x] **Recuperar uma resposta perdida.** Criar outra cobrança e usar o cenário `resposta_perdida`. Conferir que a operação ficou em `RESULTADO_DESCONHECIDO` e a cobrança continua `ATIVA`. Reconciliar pelo mesmo `endToEndId` e confirmar que a cobrança passou a `CONCLUIDA` com um único Pix.
 
 ## Certificados e TLS do laboratório
 
@@ -20,13 +20,14 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 
 ## Cenários de uso
 
-- [ ] Criar `cenarios-de-uso/` na raiz e incluir no README principal um índice com a ordem de leitura. Usar a mesma loja fictícia nos roteiros. Cada um deve indicar o ponto de partida, o comando Docker, o resultado esperado para confirmar que o cenário funcionou e como encerrar o exercício.
-- [ ] Usar o `compose.yaml` do projeto como base. Executar as chamadas do cliente dentro de um container e acrescentar serviços apenas quando o exercício precisar deles, como o receptor de webhooks. Reaproveitar `laboratorio/tls/compose.mtls.yaml` para os canais com certificado. Usar um projeto Compose próprio para os cenários que avançam o relógio ou simulam falhas.
-- [ ] Se possível adicionar um script com os passos e com os logs de execução
+- [x] Criar `cenarios-de-uso/` na raiz e iniciar o índice em ordem de leitura no README principal.
+- [x] Estabelecer as convenções dos roteiros e aplicá-las ao Primeiro Pix. Usar a Loja Exemplo, o `compose.yaml` da raiz, chamadas de dentro do container e um projeto Compose próprio para a falha simulada. Documentar o ponto de partida, o comando Docker, a saída esperada e como encerrar.
+- [x] Adicionar um roteiro executável com os passos, as verificações e os logs do Primeiro Pix.
+- [ ] Integrar os cenários 02 a 04 ao índice e aplicar as mesmas convenções. Acrescentar serviços quando o exercício precisar deles, como o receptor de webhooks. Reaproveitar `laboratorio/tls/compose.mtls.yaml` para os canais com certificado e usar projeto Compose próprio para simular falhas ou avançar o relógio.
 
 ### 01 — Primeiro Pix
 
-- [ ] Escrever `cenarios-de-uso/01-primeiro-pix/README.md` com as etapas acima. O leitor deve conseguir localizar, pelo mesmo `endToEndId`, a ordem de R$ 25,90 e a confirmação do SPI, inclusive depois de reconciliar uma resposta perdida.
+- [x] Escrever `cenarios-de-uso/01-primeiro-pix/README.md` com as etapas acima. O leitor deve conseguir localizar, pelo mesmo `endToEndId`, a ordem de R$ 25,90 e a confirmação do SPI, inclusive depois de reconciliar uma resposta perdida.
 
 ### 02 — mTLS
 

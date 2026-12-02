@@ -1,0 +1,5 @@
+services:
+  psp:
+    ports: !reset []
+    volumes:
+      - ./cenarios-de-uso:/app/cenarios-de-uso:ro

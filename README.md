@@ -11,6 +11,10 @@ O laboratório pode ser executado com apenas o conteúdo desta pasta, Docker Com
 
 As regras de negócio foram verificadas com base no Manual de Padrões para Iniciação do Pix 2.10.0. [Releases da API Pix](https://github.com/bacen/pix-api/releases)
 
+## Cenários de uso
+
+1. [Primeiro Pix](cenarios-de-uso/01-primeiro-pix/README.md) — crie uma cobrança de R$ 25,90 para a Loja Exemplo, acompanhe a liquidação nos XMLs do SPI e reconcilie uma resposta perdida.
+
 ## Iniciar e retomar
 
 Execute na raiz do `pix-psp`. Defina `PIX_OPENAPI` com o caminho de um contrato consolidado, obtido do clone do `pix-api` ou de uma release da API Pix. O Compose exige essa configuração e monta o arquivo no PSP em modo somente leitura. Se os dois repositórios estiverem lado a lado, use:
