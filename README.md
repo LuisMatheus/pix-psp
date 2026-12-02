@@ -121,6 +121,12 @@ Para usar outro contrato com mTLS, aponte `PIX_OPENAPI` para o arquivo desejado.
 
 O servidor exige o certificado cadastrado na emissão do token. Cada chamada protegida deve apresentar o mesmo certificado usado para emitir aquele token. As locations públicas e o JWKS usam HTTPS. O JWS sinaliza o certificado de assinatura em `x5t#S256`, e o JWKS fornece a cadeia em `x5c`. Para receber webhooks nesse perfil, o receptor precisa de um certificado de servidor aceito pela CA configurada e deve validar o certificado de cliente da PSP. As chaves geradas são exclusivas do laboratório e ficam em um diretório ignorado pelo Git. [Manual de Segurança do SFN, vol. II, § 4.2](https://www.bcb.gov.br/content/estabilidadefinanceira/cedsfn/Manual%20de%20Seguran%C3%A7a%20do%20SFN%20-%20Vol.II%20-%20v6.01.pdf) · [Manual de Iniciação, Anexo II, § 3.1](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=65)
 
+## Acompanhar a execução
+
+Na raiz do laboratório, execute `docker compose logs -f psp spi`. Se usou `-p` para iniciar o laboratório, informe o mesmo nome para consultar seus logs.
+
+Cada evento mostra o horário UTC, o serviço e os campos da operação. As requisições do PSP informam método, operação e status HTTP. Use `endToEndId` para seguir a ordem entre PSP e SPI e identificar o código da confirmação. Nas reentregas de webhook, o campo `evento` corresponde ao cabeçalho `X-Pix-Evento`, e `tentativa` indica a entrega em curso.
+
 ## Operações do recebedor
 
 | Família | Comportamento da PSP |

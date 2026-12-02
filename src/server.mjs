@@ -14,6 +14,7 @@ import { canList, search } from './search.mjs';
 import { mapearPacs008 } from './pacs.mjs';
 import { consultarSpi, iniciarSpi, reconciliarSpi } from './spi/liquidacao.mjs';
 import { clientCertificate, mutualTls, tlsOptions } from './tls.mjs';
+import { log } from './log.mjs';
 
 function dispatch(route, p, query, body) {
   const { path, method } = route;
@@ -78,29 +79,51 @@ function respond(res, status, value, type = 'application/json') {
   res.end(type === 'application/jose' ? value : JSON.stringify(value));
 }
 async function handleRequest(req, res) {
+  const inicio = performance.now();
+  let operacao = 'rota_desconhecida';
+  res.on('finish', () => {
+    if (operacao === 'saude') return;
+    log('psp', 'requisicao', {
+      metodo: req.method, operacao, status: res.statusCode, duracaoMs: Math.round(performance.now() - inicio),
+    });
+  });
   try {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname;
     const method = req.method;
-    if (method === 'GET' && path === '/saude') return respond(res, 200, { status: 'ok', versao: version });
-    if (method === 'GET' && path === '/jwks.json') return respond(res, 200, jwks);
+    if (method === 'GET' && path === '/saude') {
+      operacao = 'saude';
+      return respond(res, 200, { status: 'ok', versao: version });
+    }
+    if (method === 'GET' && path === '/jwks.json') {
+      operacao = '/jwks.json';
+      return respond(res, 200, jwks);
+    }
     if (method === 'POST' && path === '/oauth/token') {
+      operacao = '/oauth/token';
       const thumbprint = clientCertificate(req.socket);
       const form = await readBody(req, true);
       demand(form, 'Informe grant_type.');
       return respond(res, 200, transaction(() => issue(req.headers.authorization, form, thumbprint)));
     }
     if (path.startsWith('/simulacao/')) {
+      operacao = '/simulacao';
       authorize(req.headers.authorization, 'simulacao.write', clientCertificate(req.socket));
       const body = await readBody(req);
       if (method === 'POST' && path === '/simulacao/relogio' && process.env.PIX_RELOGIO_SIMULADO === '1') {
-        return respond(res, 200, { data: advanceClock(body?.data) });
+        const data = advanceClock(body?.data);
+        log('psp', 'relogio_simulado', { data });
+        return respond(res, 200, { data });
       }
       transaction(updateLifecycle);
       if (method === 'GET' && path === '/simulacao/notificacoes') return respond(res, 200, deliveries());
       const mapping = /^\/simulacao\/pix\/([A-Za-z0-9]{32})\/mapeamento\/pacs\.008$/.exec(path);
       if (method === 'GET' && mapping) return respond(res, 200, mapearPacs008(get('pix', mapping[1])));
-      if (method === 'POST' && path === '/simulacao/liquidacoes') return respond(res, 201, transaction(() => settle(body)));
+      if (method === 'POST' && path === '/simulacao/liquidacoes') {
+        const pix = transaction(() => settle(body));
+        log('psp', 'simulacao_liquidacao', { txid: pix.txid, endToEndId: pix.endToEndId });
+        return respond(res, 201, pix);
+      }
       if (method === 'POST' && path === '/simulacao/spi/liquidacoes') {
         const result = await iniciarSpi(body);
         return respond(res, result.status, result.body);
@@ -126,6 +149,7 @@ async function handleRequest(req, res) {
       throw new Problem(405, 'MetodoNaoPermitido', 'Método não permitido.');
     }
     demand(route, 'Rota inexistente.', 404, 'NaoEncontrado');
+    operacao = route.path;
     if (route.scope) authorize(req.headers.authorization, route.scope, clientCertificate(req.socket));
     const parts = route.pattern.exec(path).slice(1);
     let params;
@@ -155,5 +179,7 @@ const lifecycle = setInterval(() => {
   catch (error) { console.error('Falha ao atualizar cobranças e recorrências:', error.message); }
 }, 15000);
 lifecycle.unref();
-server.listen(Number(process.env.PORT || 8080), '0.0.0.0', () => console.log('PSP de referência pronta. API Pix ' + version + ', ' + routes.length + ' operações.'));
+server.listen(Number(process.env.PORT || 8080), '0.0.0.0', () => {
+  log('psp', 'servico_pronto', { versaoApiPix: version, operacoes: routes.length, protocolo: mutualTls ? 'https' : 'http' });
+});
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { clearInterval(delivery); clearInterval(lifecycle); server.close(); });

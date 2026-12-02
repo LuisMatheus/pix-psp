@@ -2,6 +2,7 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { demand, instant, pick, receiver } from './common.mjs';
 import { db, erase, find, get, save } from './store.mjs';
+import { log } from './log.mjs';
 import { mutualTls, webhookTls } from './tls.mjs';
 
 const allowed = new Set((process.env.PIX_WEBHOOK_ORIGINS || '').split(',').filter(Boolean).map(origin => new URL(origin.trim()).origin));
@@ -44,7 +45,7 @@ function send(entry) {
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(entry.body), 'X-Pix-Evento': String(entry.id) },
     }, response => {
       response.resume();
-      resolve(response.statusCode >= 200 && response.statusCode < 300);
+      resolve(response.statusCode);
     });
     outgoing.on('error', reject);
     outgoing.end(entry.body);
@@ -60,12 +61,18 @@ export function startDelivery() {
     busy = true;
     try {
       for (const entry of pending.all(Date.now())) {
-        let ok = false;
+        let statusHttp;
+        let erroTransporte;
         try {
-          ok = await send(entry);
-        } catch { /* A failed delivery stays in the persistent queue. */ }
+          statusHttp = await send(entry);
+        } catch (error) {
+          erroTransporte = error.code || error.name;
+        }
+        const ok = statusHttp >= 200 && statusHttp < 300;
         const n = entry.attempts + 1;
-        update.run(n, ok ? 'entregue' : n >= 5 ? 'falhou' : 'pendente', Date.now() + 1000 * 2 ** (n - 1), entry.id);
+        const estado = ok ? 'entregue' : n >= 5 ? 'falhou' : 'pendente';
+        update.run(n, estado, Date.now() + 1000 * 2 ** (n - 1), entry.id);
+        log('psp', 'entrega_webhook', { evento: entry.id, tentativa: n, statusHttp, estado, erroTransporte });
       }
     } finally { busy = false; }
   }, 500);

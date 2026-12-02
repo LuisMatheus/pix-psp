@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { demand, money, Problem, transition } from '../common.mjs';
 import { erase, find, get, save, transaction } from '../store.mjs';
+import { log } from '../log.mjs';
 import { completeSettlement, prepareSettlement } from '../payments.mjs';
 import { movimentar, saldo } from './contas.mjs';
 import { e2ePattern, lerPacs002, lerPacs008, pacs002, pacs008, pagador, recebedor, spi } from './mensagens.mjs';
@@ -113,12 +114,20 @@ async function avancar(op, reconciliar = false) {
   }
 }
 
+function logOperacao(evento, op) {
+  log('psp', evento, {
+    txid: op.plano.payment.txid, endToEndId: op.endToEndId, cenario: op.cenario,
+    status: op.status, codigoSpi: op.codigoSpi, motivo: op.motivo,
+  });
+}
+
 const publico = ({ plano, ...op }) => ({ ...op, valor: plano.payment.valor, txid: plano.payment.txid });
 
 export async function iniciarSpi(body) {
   exigirSpi();
   const { op, nova } = transaction(() => iniciar(body));
   const atual = nova ? await avancar(op) : op;
+  logOperacao(nova ? 'ordem_spi' : 'ordem_spi_repetida', atual);
   return { status: concluida(atual) ? (nova ? 201 : 200) : 202, body: publico(atual) };
 }
 
@@ -130,5 +139,6 @@ export async function reconciliarSpi(e2e) {
   exigirSpi();
   const op = get(bucket, e2e);
   const atual = concluida(op) ? op : await avancar(op, true);
+  logOperacao('reconciliacao_spi', atual);
   return { status: concluida(atual) ? 200 : 202, body: publico(atual) };
 }

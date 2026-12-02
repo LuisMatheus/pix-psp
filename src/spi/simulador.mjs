@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { demand, instant, money, Problem } from '../common.mjs';
 import { find, get, save, transaction } from '../store.mjs';
+import { log } from '../log.mjs';
 import { movimentar, saldo } from './contas.mjs';
 import { e2ePattern, encaminharPacs008, lerPacs002, lerPacs008, maxXml, pacs002, pagador, recebedor, spi } from './mensagens.mjs';
 
@@ -83,7 +84,14 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && ['/ordens', '/respostas'].includes(req.url)) {
       const xml = await lerXml(req);
       const handler = req.url === '/ordens' ? enviarOrdem : enviarResposta;
-      return responder(res, 200, transaction(() => handler(xml)));
+      const retorno = transaction(() => handler(xml));
+      const resultadoPagador = retorno.pagador && lerPacs002(retorno.pagador);
+      log('spi', req.url === '/ordens' ? 'ordem_recebida' : 'resposta_recebedor', {
+        endToEndId: resultadoPagador?.e2e ?? lerPacs008(retorno.encaminhada).e2e,
+        codigoSpi: resultadoPagador?.codigo,
+        motivo: resultadoPagador?.motivo,
+      });
+      return responder(res, 200, retorno);
     }
     throw new Problem(404, 'NaoEncontrado', 'Operação SPI inexistente.');
   } catch (error) {
@@ -93,5 +101,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.requestTimeout = 10000;
-server.listen(Number(process.env.PORT || 8080), '0.0.0.0');
+server.listen(Number(process.env.PORT || 8080), '0.0.0.0', () => log('spi', 'servico_pronto'));
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close());
