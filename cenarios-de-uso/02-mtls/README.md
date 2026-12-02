@@ -41,7 +41,7 @@ O roteiro também mostra a versão do contrato carregado pelo PSP. A saída exib
 
 ## Continuar no cenário de webhook
 
-Mantenha o projeto `pix-psp-cenarios-mtls` em execução e use o `PIX_COB_TXID` na mesma sessão. Se trocar de terminal, copie o `txid` mostrado, defina a variável com esse valor e carregue novamente a função `pix_mtls`. Ao acrescentar o receptor, use o mesmo nome de projeto e os mesmos arquivos Compose para reutilizar os volumes do PSP e do SPI. O próximo roteiro pode obter um novo token com o certificado A e liquidar essa Cob pelo `txid`.
+Mantenha o projeto `pix-psp-cenarios-mtls` em execução e siga o [roteiro de webhook](../03-webhook/README.md) com o `PIX_COB_TXID` na mesma sessão. Se trocar de terminal, exporte a variável com o `txid` mostrado. O próximo roteiro acrescenta o receptor ao mesmo projeto Compose para acessar a cobrança e obtém um novo token com o certificado A.
 
 A cobrança expira 24 horas após a criação. Se precisar de uma Cob nova, execute novamente somente o trecho mTLS e use o novo `txid`.
 

@@ -1,0 +1,28 @@
+services:
+  psp:
+    environment:
+      PIX_WEBHOOK_ORIGINS: https://verificacao:8091
+  verificacao:
+    image: ${PIX_IMAGEM:-pix-psp-referencia:local}
+    pull_policy: never
+    entrypoint: ["node", "/app/cenarios-de-uso/03-webhook/receptor.mjs"]
+    depends_on:
+      gerar-certificados:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:net').connect(8091, '127.0.0.1').on('connect', function () { this.end(); }).on('error', () => process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    volumes:
+      - ./cenarios-de-uso:/app/cenarios-de-uso:ro
+      - ./laboratorio/tls/certificados/ca.pem:/certificados/ca.pem:ro
+      - ./laboratorio/tls/certificados/receptor.pem:/certificados/receptor.pem:ro
+      - ./laboratorio/tls/certificados/receptor.key:/certificados/receptor.key:ro
+      - ./laboratorio/tls/certificados/webhook.pem:/certificados/webhook.pem:ro
+      - baixas-webhook:/data
+  cliente-mtls:
+    volumes:
+      - baixas-webhook:/registro-webhook:ro
+volumes:
+  baixas-webhook:

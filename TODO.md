@@ -23,7 +23,8 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 - [x] Criar `cenarios-de-uso/` na raiz e iniciar o índice em ordem de leitura no README principal.
 - [x] Estabelecer as convenções dos roteiros e aplicá-las ao Primeiro Pix. Usar a Loja Exemplo, o `compose.yaml` da raiz, chamadas de dentro do container e um projeto Compose próprio para a falha simulada. Documentar o ponto de partida, o comando Docker, a saída esperada e como encerrar.
 - [x] Adicionar um roteiro executável com os passos, as verificações e os logs do Primeiro Pix.
-- [ ] Integrar os cenários 03 e 04 ao índice e aplicar as mesmas convenções. Acrescentar serviços quando o exercício precisar deles, como o receptor de webhooks. Reaproveitar `laboratorio/tls/compose.mtls.yaml` para os canais com certificado e usar projeto Compose próprio para simular falhas ou avançar o relógio.
+- [x] Integrar o cenário 03 ao índice, com receptor próprio e o perfil `laboratorio/tls/compose.mtls.yaml`. Isolar os volumes do exercício dos demais projetos Compose.
+- [ ] Integrar o cenário 04 ao índice e aplicar as mesmas convenções. Usar projeto Compose próprio para simular falhas e avançar o relógio.
 
 ### 01 — Primeiro Pix
 
@@ -36,8 +37,8 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 
 ### 03 — Webhook de pagamento
 
-- [ ] Escrever `cenarios-de-uso/03-webhook/README.md`. Após o roteiro de mTLS, cadastrar o webhook para a chave da loja e liquidar a cobrança criada com o certificado A. Conferir se o `txid` recebido na notificação corresponde ao da cobrança. Mostrar que agora o PSP inicia a conexão e que o receptor HTTPS da loja verifica o certificado apresentado pelo PSP.
-- [ ] Fazer o receptor registrar a baixa e responder `503` na primeira entrega. Na reentrega, reconhecer o evento já processado e responder `204`. Mostrar nas duas pontas o mesmo `X-Pix-Evento` (identificador local do simulador) e conferir o resultado no registro da loja: duas entregas, uma baixa.
+- [x] Escrever `cenarios-de-uso/03-webhook/README.md`. Após o roteiro de mTLS, cadastrar o webhook para a chave da loja e liquidar a cobrança criada com o certificado A. Conferir se o `txid` recebido na notificação corresponde ao da cobrança. Mostrar que agora o PSP inicia a conexão e que o receptor HTTPS da loja verifica o certificado apresentado pelo PSP.
+- [x] Fazer o receptor registrar a baixa e responder `503` na primeira entrega. Na reentrega, reconhecer o evento já processado e responder `204`. Mostrar nas duas pontas o mesmo `X-Pix-Evento` (identificador local do simulador) e conferir o resultado no registro da loja: duas entregas, uma baixa.
 
 ### 04 — Pix Automático
 

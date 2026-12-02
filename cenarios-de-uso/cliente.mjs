@@ -24,7 +24,7 @@ function enviarMtls(caminho, { method, headers, body, tls, signal }) {
   });
 }
 
-export async function requisitar(caminho, status, { method = 'GET', headers = {}, body, tls } = {}) {
+export async function requisitar(caminho, status, { method = 'GET', headers = {}, body, tls, semCorpo = status === 204 } = {}) {
   if (body instanceof URLSearchParams) {
     headers = { ...headers, 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
     body = body.toString();
@@ -39,10 +39,10 @@ export async function requisitar(caminho, status, { method = 'GET', headers = {}
   const recebido = resposta.statusCode ?? resposta.status;
   // O roteiro mTLS reserva a saída padrão para o txid.
   const registrar = tls ? console.error : console.log;
-  if (tls && (recebido !== status || status === 204)) resposta.resume();
+  if (tls && (recebido !== status || semCorpo)) resposta.resume();
   assert.equal(recebido, status, `${method} ${caminho}: esperado HTTP ${status}, recebido ${recebido}`);
   registrar(`${method} ${caminho} → HTTP ${recebido}`);
-  if (status === 204) return;
+  if (semCorpo) return;
   try {
     return await (tls ? json(resposta) : resposta.json());
   } catch {
