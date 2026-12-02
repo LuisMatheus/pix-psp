@@ -32,7 +32,7 @@ const tokenOptions = {
   body: new URLSearchParams({ grant_type: 'client_credentials', scope: 'cob.write webhook.write simulacao.write' }).toString(),
 };
 assert.equal((await call('/oauth/token', tokenOptions)).status, 401);
-assert.equal((await call('/oauth/token', { ...tokenOptions, client: 'webhook' })).status, 401);
+assert.equal((await call('/oauth/token', { ...tokenOptions, client: 'cliente-nao-cadastrado' })).status, 401);
 const response = await call('/oauth/token', { ...tokenOptions, client: 'cliente' });
 assert.equal(response.status, 200);
 const { access_token: token } = JSON.parse(response.raw);

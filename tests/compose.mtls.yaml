@@ -6,12 +6,13 @@ services:
   verificacao:
     entrypoint: ["node", "/app/tests/mtls.mjs"]
     volumes:
-      - ./certificados/ca.pem:/certificados/ca.pem:ro
-      - ./certificados/cliente.pem:/certificados/cliente.pem:ro
-      - ./certificados/cliente.key:/certificados/cliente.key:ro
-      - ./certificados/cliente-alternativo.pem:/certificados/cliente-alternativo.pem:ro
-      - ./certificados/cliente-alternativo.key:/certificados/cliente-alternativo.key:ro
-      - ./certificados/webhook.pem:/certificados/webhook.pem:ro
-      - ./certificados/webhook.key:/certificados/webhook.key:ro
-      - ./certificados/receptor.pem:/certificados/receptor.pem:ro
-      - ./certificados/receptor.key:/certificados/receptor.key:ro
+      - ./laboratorio/tls/certificados/ca.pem:/certificados/ca.pem:ro
+      - ./laboratorio/tls/certificados/cliente.pem:/certificados/cliente.pem:ro
+      - ./laboratorio/tls/certificados/cliente.key:/certificados/cliente.key:ro
+      - ./laboratorio/tls/certificados/cliente-alternativo.pem:/certificados/cliente-alternativo.pem:ro
+      - ./laboratorio/tls/certificados/cliente-alternativo.key:/certificados/cliente-alternativo.key:ro
+      - ./laboratorio/tls/certificados/cliente-nao-cadastrado.pem:/certificados/cliente-nao-cadastrado.pem:ro
+      - ./laboratorio/tls/certificados/cliente-nao-cadastrado.key:/certificados/cliente-nao-cadastrado.key:ro
+      - ./laboratorio/tls/certificados/webhook.pem:/certificados/webhook.pem:ro
+      - ./laboratorio/tls/certificados/receptor.pem:/certificados/receptor.pem:ro
+      - ./laboratorio/tls/certificados/receptor.key:/certificados/receptor.key:ro

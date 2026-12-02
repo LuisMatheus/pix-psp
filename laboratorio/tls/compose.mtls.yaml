@@ -1,0 +1,28 @@
+services:
+  gerar-certificados:
+    build:
+      context: .
+      target: gerar-certificados
+    command: ["sh", "/laboratorio/gerar-certificados.sh"]
+    network_mode: none
+    volumes:
+      - ./laboratorio/tls:/laboratorio:ro
+      - ./laboratorio/tls/certificados:/laboratorio/certificados
+  psp:
+    depends_on:
+      gerar-certificados:
+        condition: service_completed_successfully
+    environment:
+      PIX_TLS_DIR: /certificados
+      PIX_PUBLIC_URL: ${PIX_PUBLIC_URL:-https://localhost:${PIX_PORT:-8787}}
+    volumes:
+      - ./laboratorio/tls/certificados/ca.pem:/certificados/ca.pem:ro
+      - ./laboratorio/tls/certificados/servidor.pem:/certificados/servidor.pem:ro
+      - ./laboratorio/tls/certificados/servidor.key:/certificados/servidor.key:ro
+      - ./laboratorio/tls/certificados/clientes.pem:/certificados/clientes.pem:ro
+      - ./laboratorio/tls/certificados/webhook.pem:/certificados/webhook.pem:ro
+      - ./laboratorio/tls/certificados/webhook.key:/certificados/webhook.key:ro
+      - ./laboratorio/tls/certificados/assinatura.pem:/certificados/assinatura.pem:ro
+      - ./laboratorio/tls/certificados/assinatura.key:/certificados/assinatura.key:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:https').get('https://localhost:8080/saude', { ca: require('node:fs').readFileSync('/certificados/ca.pem'), family: 4 }, res => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]

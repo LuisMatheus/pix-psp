@@ -9,10 +9,10 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 
 ## Certificados e TLS do laboratório
 
-- [ ] Mover `certificados-laboratorio.sh` para `laboratorio/tls/gerar-certificados.sh` e o `compose.mtls.yaml` da raiz para `laboratorio/tls/compose.mtls.yaml`. Gerar as credenciais em `laboratorio/tls/certificados/`, diretório ignorado pelo Git. Manter em `src/tls.mjs` o código que usa os certificados no PSP.
-- [ ] Adicionar ao Compose o serviço `gerar-certificados`. Na primeira execução, gerar a CA e os certificados antes de iniciar o PSP. Nas seguintes, reutilizar as credenciais válidas. Reservar a chave privada da CA ao gerador e montar em cada serviço apenas os arquivos de que ele precisa.
-- [ ] Ajustar os caminhos em `tests/compose.mtls.yaml` e fazer `tests/rodar.sh` usar o gerador do Compose. Verificar o fluxo com `sh tests/rodar.sh mtls`.
-- [ ] **Atualizar o [README principal](README.md)** na seção “Perfil de segurança com mTLS”. Substituir a geração manual via OpenSSL pelo comando `docker compose -f compose.yaml -f laboratorio/tls/compose.mtls.yaml up -d --build --wait`, executado na raiz com `PIX_OPENAPI` definido. Atualizar o caminho de `CERTS` nos exemplos de cliente e explicar quando o Compose gera e reutiliza os certificados.
+- [x] Mover `certificados-laboratorio.sh` para `laboratorio/tls/gerar-certificados.sh` e o `compose.mtls.yaml` da raiz para `laboratorio/tls/compose.mtls.yaml`. Gerar as credenciais em `laboratorio/tls/certificados/`, diretório ignorado pelo Git. Manter em `src/tls.mjs` o código que usa os certificados no PSP.
+- [x] Adicionar ao Compose o serviço `gerar-certificados`. Na primeira execução, gerar a CA e os certificados antes de iniciar o PSP. Nas seguintes, reutilizar as credenciais válidas. Reservar a chave privada da CA ao gerador e montar em cada serviço apenas os arquivos de que ele precisa.
+- [x] Ajustar os caminhos em `tests/compose.mtls.yaml` e fazer `tests/rodar.sh` usar o gerador do Compose. Verificar o fluxo com `sh tests/rodar.sh mtls`.
+- [x] **Atualizar o [README principal](README.md)** na seção “Perfil de segurança com mTLS”. Substituir a geração manual via OpenSSL pelo comando `docker compose -f compose.yaml -f laboratorio/tls/compose.mtls.yaml up -d --build --wait`, executado na raiz com `PIX_OPENAPI` definido. Atualizar o caminho de `CERTS` nos exemplos de cliente e explicar quando o Compose gera e reutiliza os certificados.
 
 ## Melhorar os logs de execução
 

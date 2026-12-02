@@ -1,3 +1,4 @@
 node_modules/
-certificados/
+/certificados/
+/laboratorio/tls/certificados/
 .env

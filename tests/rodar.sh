@@ -9,8 +9,7 @@ fi
 case "$modo" in
   http) set -- -p "${PIX_TEST_PROJECT:-pix-psp-teste}" -f compose.yaml -f tests/compose.yaml ;;
   mtls)
-    test -s certificados/clientes.pem || sh certificados-laboratorio.sh
-    set -- -p "${PIX_TEST_PROJECT:-pix-psp-teste-mtls}" -f compose.yaml -f tests/compose.yaml -f compose.mtls.yaml -f tests/compose.mtls.yaml
+    set -- -p "${PIX_TEST_PROJECT:-pix-psp-teste-mtls}" -f compose.yaml -f tests/compose.yaml -f laboratorio/tls/compose.mtls.yaml -f tests/compose.mtls.yaml
     ;;
   *) printf '%s\n' 'Uso: sh tests/rodar.sh [http|mtls]' >&2; exit 2 ;;
 esac

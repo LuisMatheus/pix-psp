@@ -1,4 +1,8 @@
 # syntax=docker/dockerfile:1
+FROM node:22.22.2-bookworm-slim AS gerar-certificados
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM node:22.22.2-bookworm-slim AS catalogo-spi
 ADD --checksum=sha256:8ac114c30ee6d15535387047aff68bf6fdf8f3f7f8bfd2a6ab0e3d33aa93ecbe https://www.bcb.gov.br/content/estabilidadefinanceira/cedsfn/Catalogos/spi.5.13.2.zip /spi.zip
 RUN apt-get update && apt-get install -y --no-install-recommends unzip \

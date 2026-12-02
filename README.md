@@ -99,14 +99,13 @@ Os XMLs usam `pacs.008.spi.1.16` e `pacs.002.spi.1.18` do catálogo SPI 5.13.2. 
 
 ## Perfil de segurança com mTLS
 
-Use este perfil para validar um cliente que integra OAuth2, certificado de cliente, QR dinâmico e webhooks. Gere os certificados uma vez com OpenSSL e execute os comandos abaixo nesta pasta, com `PIX_OPENAPI` definido.
+Use este perfil para validar um cliente que integra OAuth2, certificado de cliente, QR dinâmico e webhooks. Execute os comandos abaixo na raiz do `pix-psp` com `PIX_OPENAPI` definido. Na primeira execução, o serviço `gerar-certificados` emite a CA e as credenciais em `laboratorio/tls/certificados/` antes de o PSP iniciar. Nas seguintes, reutiliza os pares válidos e emite novas credenciais quando faltam arquivos ou a validação falha. Se precisar renovar as credenciais com o PSP em execução, acrescente `--force-recreate` ao comando para que ele carregue os arquivos atualizados.
 
 ```sh
-test -s certificados/clientes.pem || sh certificados-laboratorio.sh
-docker compose -f compose.yaml -f compose.mtls.yaml up -d --build --wait
+docker compose -f compose.yaml -f laboratorio/tls/compose.mtls.yaml up -d --build --wait
 
 BASE=https://localhost:8787
-CERTS=certificados
+CERTS=laboratorio/tls/certificados
 TOKEN=$(curl -fsS --cacert "$CERTS/ca.pem" \
   --cert "$CERTS/cliente.pem" --key "$CERTS/cliente.key" \
   -u psp-local:segredo-local "$BASE/oauth/token" \
@@ -123,7 +122,7 @@ curl -fsS --cacert "$CERTS/ca.pem" "https://$LOCATION"
 
 Para usar outro contrato com mTLS, aponte `PIX_OPENAPI` para o arquivo desejado. Use a mesma porta configurada no endereço de acesso.
 
-O servidor exige o certificado cadastrado na emissão do token. Cada chamada protegida deve apresentar o mesmo certificado usado para emitir aquele token. As locations públicas e o JWKS usam HTTPS. O JWS sinaliza o certificado de assinatura em `x5t#S256`, e o JWKS fornece a cadeia em `x5c`. Para receber webhooks nesse perfil, o receptor precisa de um certificado de servidor aceito pela CA configurada e deve validar o certificado de cliente da PSP. As chaves geradas são exclusivas do laboratório e ficam em um diretório ignorado pelo Git. [Manual de Segurança do SFN, vol. II, § 4.2](https://www.bcb.gov.br/content/estabilidadefinanceira/cedsfn/Manual%20de%20Seguran%C3%A7a%20do%20SFN%20-%20Vol.II%20-%20v6.01.pdf) · [Manual de Iniciação, Anexo II, § 3.1](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=65)
+O servidor exige o certificado cadastrado na emissão do token. Cada chamada protegida deve apresentar o mesmo certificado usado para emitir aquele token. As locations públicas e o JWKS usam HTTPS. O JWS sinaliza o certificado de assinatura em `x5t#S256`, e o JWKS fornece a cadeia em `x5c`. Para receber webhooks nesse perfil, o receptor precisa de um certificado de servidor aceito pela CA configurada e deve validar o certificado de cliente da PSP. As chaves geradas são exclusivas do laboratório e ficam em um diretório ignorado pelo Git. A chave privada da CA fica em `ca-privada/`, com acesso reservado ao gerador. [Manual de Segurança do SFN, vol. II, § 4.2](https://www.bcb.gov.br/content/estabilidadefinanceira/cedsfn/Manual%20de%20Seguran%C3%A7a%20do%20SFN%20-%20Vol.II%20-%20v6.01.pdf) · [Manual de Iniciação, Anexo II, § 3.1](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf#page=65)
 
 ## Acompanhar a execução
 
@@ -199,6 +198,6 @@ sh tests/rodar.sh mtls
 
 A suíte sobe uma PSP, o SPI simulado e um receptor de webhooks em rede própria. Exercita as operações por HTTP, valida respostas e callbacks contra o mesmo arquivo montado no PSP, testa a liquidação com o SPI e provoca uma falha para conferir a reentrega de webhooks. Depois reinicia a PSP para conferir a persistência. Os projetos Compose de testes usam volumes separados. Para isolar os dados de teste de outro contrato, defina `PIX_TEST_PROJECT` com outro nome. Os ajustes da suíte para inconsistências conhecidas dos contratos ficam em [respostas.mjs](tests/respostas.mjs).
 
-A suíte mTLS usa OpenSSL para gerar a CA de teste quando necessário. Ela verifica a rejeição de chamadas sem certificado ou com certificado diferente do vinculado ao token, a verificação do JWS pela cadeia da CA e a autenticação mútua na entrega de webhooks.
+A suíte mTLS usa o mesmo gerador de certificados do Compose. Ela verifica a rejeição de chamadas sem certificado ou com certificado diferente do vinculado ao token, a verificação do JWS pela cadeia da CA e a autenticação mútua na entrega de webhooks.
 
 O contrato completo e os exemplos de cada operação estão na [documentação da API Pix](https://luismatheus.github.io/pix-api/).
