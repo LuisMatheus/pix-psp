@@ -24,7 +24,7 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 - [x] Estabelecer as convenções dos roteiros e aplicá-las ao Primeiro Pix. Usar a Loja Exemplo, o `compose.yaml` da raiz, chamadas de dentro do container e um projeto Compose próprio para a falha simulada. Documentar o ponto de partida, o comando Docker, a saída esperada e como encerrar.
 - [x] Adicionar um roteiro executável com os passos, as verificações e os logs do Primeiro Pix.
 - [x] Integrar o cenário 03 ao índice, com receptor próprio e o perfil `laboratorio/tls/compose.mtls.yaml`. Isolar os volumes do exercício dos demais projetos Compose.
-- [ ] Integrar o cenário 04 ao índice e aplicar as mesmas convenções. Usar projeto Compose próprio para simular falhas e avançar o relógio.
+- [x] Integrar o cenário 04 ao índice e aplicar as mesmas convenções. Usar projeto Compose próprio para simular falhas e avançar o relógio.
 
 ### 01 — Primeiro Pix
 
@@ -42,5 +42,5 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 
 ### 04 — Pix Automático
 
-- [ ] Escrever `cenarios-de-uso/04-pix-automatico/README.md` com uma mensalidade de R$ 49,90 pela Jornada 1. Criar a recorrência, solicitar autorização e observar a recusa ao tentar criar a cobrança antes da aprovação. Depois de aprovar, criar a CobR, confirmar o agendamento, avançar o relógio simulado ao vencimento e liquidar por `/simulacao/liquidacoes`.
-- [ ] Repetir com uma falha e uma recorrência que permita retentativa. Mostrar lado a lado o `idRec` do acordo, o `txid` da mensalidade e o `endToEndId` de cada tentativa. Ao final, conferir que a cobrança foi concluída com o mesmo `txid`, duas tentativas e um único pagamento.
+- [x] Escrever `cenarios-de-uso/04-pix-automatico/README.md` com uma mensalidade de R$ 49,90 pela Jornada 1. Criar a recorrência, solicitar autorização e observar a recusa ao tentar criar a cobrança antes da aprovação. Depois de aprovar, criar a CobR, confirmar o agendamento, avançar o relógio simulado ao vencimento e liquidar por `/simulacao/liquidacoes`.
+- [x] Repetir com uma falha e uma recorrência que permita retentativa. Mostrar lado a lado o `idRec` do acordo, o `txid` da mensalidade e o `endToEndId` de cada tentativa. Ao final, conferir que a cobrança foi concluída com o mesmo `txid`, duas tentativas e um único pagamento.

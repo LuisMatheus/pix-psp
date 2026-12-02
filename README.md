@@ -16,6 +16,7 @@ As regras de negócio foram verificadas com base no Manual de Padrões para Inic
 1. [Primeiro Pix](cenarios-de-uso/01-primeiro-pix/README.md) — crie uma cobrança de R$ 25,90 para a Loja Exemplo, acompanhe a liquidação nos XMLs do SPI e reconcilie uma resposta perdida.
 2. [mTLS](cenarios-de-uso/02-mtls/README.md) — crie uma cobrança para a Loja Exemplo com um token vinculado ao certificado A, confira a rejeição com o certificado B e guarde o `txid` para o webhook.
 3. [Webhook de pagamento](cenarios-de-uso/03-webhook/README.md) — liquide a mesma cobrança e acompanhe a reentrega por mTLS até confirmar duas entregas e uma única baixa na loja.
+4. [Pix Automático](cenarios-de-uso/04-pix-automatico/README.md) — autorize uma mensalidade de R$ 49,90 na Jornada 1, simule o agendamento e confira como uma retentativa mantém o `txid` e gera um novo `endToEndId`.
 
 ## Iniciar e retomar
 
