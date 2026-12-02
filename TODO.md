@@ -23,7 +23,7 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 - [x] Criar `cenarios-de-uso/` na raiz e iniciar o índice em ordem de leitura no README principal.
 - [x] Estabelecer as convenções dos roteiros e aplicá-las ao Primeiro Pix. Usar a Loja Exemplo, o `compose.yaml` da raiz, chamadas de dentro do container e um projeto Compose próprio para a falha simulada. Documentar o ponto de partida, o comando Docker, a saída esperada e como encerrar.
 - [x] Adicionar um roteiro executável com os passos, as verificações e os logs do Primeiro Pix.
-- [ ] Integrar os cenários 02 a 04 ao índice e aplicar as mesmas convenções. Acrescentar serviços quando o exercício precisar deles, como o receptor de webhooks. Reaproveitar `laboratorio/tls/compose.mtls.yaml` para os canais com certificado e usar projeto Compose próprio para simular falhas ou avançar o relógio.
+- [ ] Integrar os cenários 03 e 04 ao índice e aplicar as mesmas convenções. Acrescentar serviços quando o exercício precisar deles, como o receptor de webhooks. Reaproveitar `laboratorio/tls/compose.mtls.yaml` para os canais com certificado e usar projeto Compose próprio para simular falhas ou avançar o relógio.
 
 ### 01 — Primeiro Pix
 
@@ -31,8 +31,8 @@ O objetivo do [guia do laboratório](README.md) é permitir que alguém que tenh
 
 ### 02 — mTLS
 
-- [ ] Escrever `cenarios-de-uso/02-mtls/README.md`. Usar os certificados emitidos pelo serviço `gerar-certificados` do laboratório.
-- [ ] Obter um token com o certificado A da loja. Usar esse token para criar uma cobrança, observar `201` e guardar o `txid` para o roteiro de webhook. Repetir com o mesmo token e o certificado B, também cadastrado, e observar `401`. Identificar o certificado apresentado em cada passo sem exibir chaves privadas nem o token.
+- [x] Escrever `cenarios-de-uso/02-mtls/README.md` e adicionar o cenário ao índice. Usar os certificados emitidos pelo serviço `gerar-certificados` do laboratório.
+- [x] Obter um token com o certificado A da loja. Usar esse token para criar uma cobrança, observar `201` e guardar o `txid` para o roteiro de webhook. Repetir com o mesmo token e o certificado B, também cadastrado, e observar `401`. Identificar o certificado apresentado em cada passo sem exibir chaves privadas nem o token.
 
 ### 03 — Webhook de pagamento
 

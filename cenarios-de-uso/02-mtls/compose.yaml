@@ -1,0 +1,19 @@
+services:
+  psp:
+    environment:
+      PIX_PUBLIC_URL: https://psp:8080
+  cliente-mtls:
+    image: ${PIX_IMAGEM:-pix-psp-referencia:local}
+    pull_policy: never
+    profiles: [roteiros]
+    entrypoint: ["node", "/app/cenarios-de-uso/02-mtls/rodar.mjs"]
+    environment:
+      PIX_CLIENT_ID: ${PIX_CLIENT_ID:-psp-local}
+      PIX_CLIENT_SECRET: ${PIX_CLIENT_SECRET:-segredo-local}
+    volumes:
+      - ./cenarios-de-uso:/app/cenarios-de-uso:ro
+      - ./laboratorio/tls/certificados/ca.pem:/certificados/ca.pem:ro
+      - ./laboratorio/tls/certificados/cliente.pem:/certificados/cliente.pem:ro
+      - ./laboratorio/tls/certificados/cliente.key:/certificados/cliente.key:ro
+      - ./laboratorio/tls/certificados/cliente-alternativo.pem:/certificados/cliente-alternativo.pem:ro
+      - ./laboratorio/tls/certificados/cliente-alternativo.key:/certificados/cliente-alternativo.key:ro
