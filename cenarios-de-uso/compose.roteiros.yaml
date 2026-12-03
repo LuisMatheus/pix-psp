@@ -1,3 +1,4 @@
+# Complemento do compose.yaml da raiz. Os caminhos no host são relativos à raiz.
 services:
   psp:
     ports: !reset []

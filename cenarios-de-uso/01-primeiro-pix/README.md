@@ -7,9 +7,9 @@ A Loja Exemplo vai receber dois Pix simulados de R$ 25,90. No primeiro, você ac
 Use Docker Compose e um `openapi.yaml` consolidado. O arquivo fica na raiz do clone `pix-api` e também está disponível nos releases da API Pix. Execute na raiz do `pix-psp`. Com os clones lado a lado, use os comandos abaixo. Se o arquivo estiver em outro lugar, informe o caminho em `PIX_OPENAPI`. [Releases da API Pix](https://github.com/bacen/pix-api/releases)
 
 ```sh
-export PIX_OPENAPI=../pix-api/openapi.yaml
+export PIX_OPENAPI="${PIX_OPENAPI:-../pix-api/openapi.yaml}"
 primeiro_pix() {
-  docker compose -p pix-psp-primeiro-pix -f compose.yaml -f cenarios-de-uso/compose.yaml "$@"
+  docker compose -p pix-psp-primeiro-pix -f compose.yaml -f cenarios-de-uso/compose.roteiros.yaml "$@"
 }
 
 primeiro_pix up -d --build --wait

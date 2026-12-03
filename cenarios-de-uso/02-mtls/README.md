@@ -7,11 +7,11 @@ A Loja Exemplo, com a chave `loja@example.test`, vai criar uma cobrança de R$ 2
 Use Docker Compose e um `openapi.yaml` consolidado. O arquivo fica na raiz do clone `pix-api` e também está disponível nos releases da API Pix. Execute na raiz do `pix-psp`. Com os clones lado a lado, use os comandos abaixo. Se o arquivo estiver em outro lugar, informe o caminho em `PIX_OPENAPI`. [Releases da API Pix](https://github.com/bacen/pix-api/releases)
 
 ```sh
-export PIX_OPENAPI=../pix-api/openapi.yaml
+export PIX_OPENAPI="${PIX_OPENAPI:-../pix-api/openapi.yaml}"
 pix_mtls() {
   docker compose -p pix-psp-cenarios-mtls -f compose.yaml \
-    -f cenarios-de-uso/compose.yaml -f laboratorio/tls/compose.mtls.yaml \
-    -f cenarios-de-uso/02-mtls/compose.yaml "$@"
+    -f cenarios-de-uso/compose.roteiros.yaml -f laboratorio/tls/compose.mtls.yaml \
+    -f cenarios-de-uso/compose.cliente-mtls.yaml "$@"
 }
 
 pix_mtls up -d --build --wait psp

@@ -7,11 +7,11 @@ A Loja Exemplo vai registrar a baixa da [Cob de R$ 25,90 criada no roteiro mTLS]
 Use Docker Compose, o `openapi.yaml` consolidado e o `PIX_COB_TXID` do roteiro mTLS. Execute na raiz do `pix-psp`. O exemplo aponta para o contrato no clone vizinho. Se você usou outro caminho no mTLS, mantenha esse caminho.
 
 ```sh
-export PIX_OPENAPI=../pix-api/openapi.yaml
+export PIX_OPENAPI="${PIX_OPENAPI:-../pix-api/openapi.yaml}"
 pix_webhook() {
   docker compose -p "${PIX_WEBHOOK_PROJETO:-pix-psp-cenarios-mtls}" -f compose.yaml \
-    -f cenarios-de-uso/compose.yaml -f laboratorio/tls/compose.mtls.yaml \
-    -f cenarios-de-uso/02-mtls/compose.yaml -f cenarios-de-uso/03-webhook/compose.yaml "$@"
+    -f cenarios-de-uso/compose.roteiros.yaml -f laboratorio/tls/compose.mtls.yaml \
+    -f cenarios-de-uso/compose.cliente-mtls.yaml -f cenarios-de-uso/compose.receptor-webhook.yaml "$@"
 }
 
 pix_webhook up -d --build --wait psp verificacao

@@ -7,17 +7,17 @@ A Loja Exemplo recebe mensalidades fixas de R$ 49,90. Na Jornada 1, a loja envia
 Use Docker Compose e um `openapi.yaml` consolidado. Execute na raiz do `pix-psp`. Com os clones lado a lado, o contrato fica no caminho abaixo. Se estiver em outro lugar, ajuste `PIX_OPENAPI`.
 
 ```sh
-export PIX_OPENAPI=../pix-api/openapi.yaml
+export PIX_OPENAPI="${PIX_OPENAPI:-../pix-api/openapi.yaml}"
 pix_automatico() {
-  docker compose -p pix-psp-pix-automatico -f compose.yaml \
-    -f cenarios-de-uso/compose.yaml -f cenarios-de-uso/04-pix-automatico/compose.yaml "$@"
+  PIX_RELOGIO_SIMULADO=1 docker compose -p pix-psp-pix-automatico -f compose.yaml \
+    -f cenarios-de-uso/compose.roteiros.yaml "$@"
 }
 
 pix_automatico up -d --build --wait
 pix_automatico ps
 ```
 
-Confira se `psp` e `spi` aparecem como `healthy`. Esse projeto tem rede e volumes próprios e roda sem publicar portas no host. O complemento do cenário define `PIX_RELOGIO_SIMULADO=1` no PSP.
+Confira se `psp` e `spi` aparecem como `healthy`. Esse projeto tem rede e volumes próprios e roda sem publicar portas no host. A função `pix_automatico` define `PIX_RELOGIO_SIMULADO=1` apenas nos comandos deste projeto.
 
 ## Autorizar, agendar e liquidar
 

@@ -1,4 +1,0 @@
-services:
-  psp:
-    environment:
-      PIX_RELOGIO_SIMULADO: "1"
